@@ -164,6 +164,26 @@ import WalletService
         #expect(vm.amountText == "0.50000000")     // amount pre-filled from the URI
     }
 
+    @Test func unsupportedRequiredBIP21ParamCanStillReachBroadcast() async {
+        let (vm, rec) = makeVM(balanceSats: 100_000_000)
+        vm.addressText = "bitcoin:tb1qrecipient?amount=0.5&req-silentpayment=sp1unsupported"
+
+        #expect(vm.canContinueRecipient)
+        vm.confirmRecipient()
+        #expect(vm.step == .amount)
+        #expect(vm.reviewAddress == "tb1qrecipient")
+        #expect(vm.amountText == "0.50000000")
+
+        vm.review()
+        #expect(vm.step == .reviewing)
+        await vm.confirmSend()
+
+        #expect(vm.step == .sent)
+        #expect(rec.callCount == 1)
+        #expect(rec.address == "tb1qrecipient")
+        #expect(rec.amount?.sats == Int64(50_000_000))
+    }
+
     @Test func typedAmountSurvivesBIP21WithAmount() {
         let (vm, _) = makeVM(balanceSats: 100_000_000)
         vm.tapDigit(1)   // user typed "1" before pasting

@@ -44,6 +44,12 @@ final class BIP21Tests: XCTestCase {
         XCTAssertEqual(r?.amount?.sats, Int64(50_000_000))
     }
 
+    func testUnsupportedRequiredParamIsIgnored() {
+        let r = BIP21.parse("bitcoin:tb1qabc?amount=0.5&req-silentpayment=sp1unsupported")
+        XCTAssertEqual(r?.address, "tb1qabc")
+        XCTAssertEqual(r?.amount?.sats, Int64(50_000_000))
+    }
+
     func testMalformedAmountRejectsWholeURI() {
         XCTAssertNil(BIP21.parse("bitcoin:tb1qabc?amount=notanumber"))
     }
